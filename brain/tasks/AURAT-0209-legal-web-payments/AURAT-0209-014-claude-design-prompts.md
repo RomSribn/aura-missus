@@ -23,7 +23,7 @@ Change ONLY what is listed below, using the new text word for word. Do not rewor
 
 2. Section 01 "Who we are": replace the whole paragraph with:
 
-Aura is provided by Silvermind OÜ, a private limited company entered in the Estonian Commercial Register under registry code 17345387, with its address at Lõõtsa tn 5, 11415 Tallinn, Estonia ("we", "us", "Aura"). You can reach us at support@aura-app.cc or by phone on [PHONE]. "You" means the person using the app, the web app at web.aura-app.cc or this website. These terms, together with the Privacy Policy, form the whole agreement between us. They are written in English; a translation, if we publish one, is for convenience only.
+Aura is provided by Silvermind OÜ, a private limited company entered in the Estonian Commercial Register under registry code 17345387, with its address at Lõõtsa tn 5, 11415 Tallinn, Estonia ("we", "us", "Aura"). You can reach us at support@aura-app.cc or by phone on +34 699 001 112. "You" means the person using the app, the web app at web.aura-app.cc or this website. These terms, together with the Privacy Policy, form the whole agreement between us. They are written in English; a translation, if we publish one, is for convenience only.
 
 Keep "support@aura-app.cc" as a mailto link and "Privacy Policy" as the link to /privacy/, as they are now.
 
@@ -69,7 +69,7 @@ Date: ________
 
 5. Footer: directly under the line "© Silvermind OÜ. All rights reserved 2026. …", add one line in the same small footer style:
 
-Silvermind OÜ · Registry code 17345387 · Lõõtsa tn 5, 11415 Tallinn, Estonia · support@aura-app.cc · [PHONE]
+Silvermind OÜ · Registry code 17345387 · Lõõtsa tn 5, 11415 Tallinn, Estonia · support@aura-app.cc · +34 699 001 112
 
 ("support@aura-app.cc" is a mailto link.)
 
@@ -120,7 +120,7 @@ If we ever add analytics or measurement cookies, we will ask for your consent fi
 
 9. Footer: directly under the line "© Silvermind OÜ. …", add one line in the same small footer style:
 
-Silvermind OÜ · Registry code 17345387 · Lõõtsa tn 5, 11415 Tallinn, Estonia · support@aura-app.cc · [PHONE]
+Silvermind OÜ · Registry code 17345387 · Lõõtsa tn 5, 11415 Tallinn, Estonia · support@aura-app.cc · +34 699 001 112
 
 All other sections and subsections stay exactly as they are.
 ```
@@ -136,7 +136,7 @@ Change ONLY what is listed below. Keep everything else exactly as it is now.
 
 2. Footer: directly under the line "© Silvermind OÜ. …", add one line in the same small footer style:
 
-Silvermind OÜ · Registry code 17345387 · Lõõtsa tn 5, 11415 Tallinn, Estonia · support@aura-app.cc · [PHONE]
+Silvermind OÜ · Registry code 17345387 · Lõõtsa tn 5, 11415 Tallinn, Estonia · support@aura-app.cc · +34 699 001 112
 
 ("support@aura-app.cc" is a mailto link.)
 ```
@@ -156,7 +156,7 @@ Top-ups from $5 to $120 · sessions from $2.20/min
 
 3. Footer: directly under the line "© Silvermind OÜ. …", add one line in the same small footer style:
 
-Silvermind OÜ · Registry code 17345387 · Lõõtsa tn 5, 11415 Tallinn, Estonia · support@aura-app.cc · [PHONE]
+Silvermind OÜ · Registry code 17345387 · Lõõtsa tn 5, 11415 Tallinn, Estonia · support@aura-app.cc · +34 699 001 112
 
 ("support@aura-app.cc" is a mailto link.)
 

@@ -32,7 +32,7 @@ In the web app at web.aura-app.cc, open Profile and choose "Delete my account" u
 
 4. Footer: directly under the line "© Silvermind OÜ. …", add one line in the same small footer style:
 
-Silvermind OÜ · Registry code 17345387 · Lõõtsa tn 5, 11415 Tallinn, Estonia · support@aura-app.cc · [PHONE]
+Silvermind OÜ · Registry code 17345387 · Lõõtsa tn 5, 11415 Tallinn, Estonia · support@aura-app.cc · +34 699 001 112
 
 ("support@aura-app.cc" is a mailto link.)
 
