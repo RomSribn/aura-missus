@@ -35,6 +35,7 @@ in which languages. The owner asked for this on 2026-11-08: «нужны рел�
 
 | Build | Track | Notes | Status |
 |---|---|---|---|
+| Android 1.3.0 (40) | internal testing → production | `AURAT-0229-001-release-notes` | built 2026-12-09: consent box before paying for a session, one active-sessions read (429), booking and large text; before production — Privacy `AURAT-0209-027` |
 | Android 1.2.1 (39) | production (hotfix) | `AURAT-0203-001-release-notes` | built 2026-11-09: restore crash fix (R8 keep names) |
 | Android 1.2.0 (38) | production | `AURAT-0201-001-release-notes` | in production; closed 2026-11-09 (`AURAT-0201-003`) |
 
