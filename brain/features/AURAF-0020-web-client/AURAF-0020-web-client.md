@@ -157,7 +157,7 @@ Web2app (владелец 2026-12-10, `AURAT-0239`; `AURAI-0015`): ссылка 
 
 | # | Src | Own | App | UI | BE | Del | Item |
 |---|-----|-----|-----|----|----|-----|------|
-| AURAF-0020-055 | me   | ✓ | — | ✓ | — |   | На Android веб ведёт в приложение Aura в Google Play (`cc.silvermind.aura`): карточка на `/booked` (приложение скажет, когда сессия начнётся) и на Home — гостю и вошедшему, ниже Ask, закрывается «×» навсегда на устройстве. Ссылка с `referrer` `utm_source=web&utm_medium=web2app&utm_campaign=<booked\|home>` — установки видны в Play Console. На iPhone и десктопе — ничего; клик в Meta не уходит (слова `ads-v1`). Вход в приложении — тем же номером (`AURAT-0239`) |
+| AURAF-0020-055 | me   | ✓ | — | ✓ | — |   | На Android веб ведёт в приложение Aura в Google Play (`cc.silvermind.aura`): карточка на `/booked` (приложение скажет, когда сессия начнётся) и на Home — гостю и вошедшему, ниже Ask, закрывается «×» навсегда на устройстве; кнопка — тёмная «Get it on Google Play» лендинга aura-app.cc, под текстом во всю ширину, когда карточка уже 600px. Ссылка с `referrer` `utm_source=web&utm_medium=web2app&utm_campaign=<booked\|home>` — установки видны в Play Console. На iPhone и десктопе — ничего; клик в Meta не уходит (слова `ads-v1`). Вход в приложении — тем же номером (`AURAT-0239`) |
 
 ## NOT in scope
 - Голосовые и видеозвонки — их нет в продукте.

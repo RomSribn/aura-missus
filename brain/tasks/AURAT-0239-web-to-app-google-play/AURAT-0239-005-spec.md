@@ -1,7 +1,7 @@
 # AURAT-0239-005 — Spec
 
 Type: task (без нового feature-файла; строка скоупа `AURAF-0020`; источник `AURAI-0015`).
-Status: **approved 2026-12-10 (006): `/booked` + Home всем на Android; `/me` нет; iOS / десктоп — нет; клик в Meta — нет**.
+Status: **done 2026-12-10 (015) — approved 2026-12-10 (006): `/booked` + Home всем на Android; `/me` нет; iOS / десктоп — нет; клик в Meta — нет**.
 Репо: `aura-web`. Сервер и контракты не меняются.
 
 ## Цель
