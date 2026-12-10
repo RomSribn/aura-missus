@@ -150,3 +150,5 @@ sessions later with no migration.
   (v0.3.0 lacks the BFF-only shapes), `GET /v1/conversations` (repository half
   built for presence fan-out; the endpoint needs an app-side contract decision),
   and per-persona presence.
+  `GET /v1/conversations` shipped later in `AURAT-0236` (contracts `v0.37.0`, prod
+  2026-12-10; the web adopts it in `AURAT-0237`, the app in a task of its own).
