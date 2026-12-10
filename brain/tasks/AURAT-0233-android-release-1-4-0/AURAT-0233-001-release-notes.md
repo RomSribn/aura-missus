@@ -1,0 +1,140 @@
+# AURAT-0233-001 — release notes: Android 1.4.0 (41)
+
+Дата: 2026-12-10 · Платформа: Android · Трек: internal testing → production · Статус: собрано. Сначала internal
+testing: проверка OTA на телефоне владельца.
+
+## Слова владельца
+
+- Повод: «давай проверим на телефоне, можно сделать прод релиз для internal testing?».
+- Версия: «1.4.0 (Recommended)».
+- 1.3.0: «Да, 1.3.0 уже у людей» — значит, в «What's new» одна короткая строка.
+- Push бампа в develop: «Да, коммит и push».
+- Брейн: «Да, коммит и push».
+
+## Сборка
+
+| | |
+|---|---|
+| Версия | `versionName` 1.4.0, `versionCode` 41 (было 1.3.0 / 40) |
+| Исходник | `develop` приложения `6805e91`: бамп и запись сборки. До него `9c05657`: ключ подписи в манифесте, адрес сервера и ключ клиента в env |
+| Команда | `npm run aab:prod` в маноре под Node 22.24.0 (`PATH=~/.nvm/versions/node/v22.24.0/bin:$PATH`), после `npm ci`. Гейт `checkOtaRelease` пройден, R8 отработал |
+| Файл | `/private/tmp/claude-501/aura-coord/apk/aura-41-prod.aab` (68,3 МБ), SHA-256 `7b002ed9f5f96f14…`. В маноре — `android/app/build/outputs/bundle/release/app-release.aab`, его перезапишет следующая сборка |
+| Тестерам | Staging APK не собирался |
+
+## Запись сборки (OTA)
+
+- Файл: `ota/builds/android-41-prod.json` в `6805e91`.
+- Env-отпечаток `ac8542bdbd2b`, native fingerprint `62166d4ca2da…`. Внутри AAB в `classes.dex` тот же отпечаток.
+- Канал `prod`. Коммит записи `9c05657` — это HEAD в момент записи; бамп с записью лёг коммитом позже.
+- Бандлы для этой сборки публикуются только против этой записи (`npm run ota:prod -- --build 41 …`).
+
+## Что внутри (с 1.3.0 / 40)
+
+- `AURAT-0230` — обновления JS по воздуху (hot-updater 1.2.0, свой сервер `ota.aura-app.cc`).
+  - Проверка — при запуске и при возврате из фона, не чаще раза в 15 минут.
+  - Применение — при следующем запуске.
+  - «Срочный» выпуск применяется только на корне вкладки, без открытой шторки и без меток «занято».
+  - Публичный ключ подписи — в манифесте.
+- Видимого для людей ничего нет.
+
+## Зависимости и порядок
+
+1. **Сервер OTA.** Поднят 2026-12-10 (`AURAT-0230-013`): Postgres, Garage, `ota-server`, rate limit. Проверен
+   снаружи.
+2. **Прод-BFF.** Не меняется.
+3. **Privacy и Data safety.** Новых данных нет. Телефон шлёт серверу OTA только версию приложения, канал,
+   отпечаток и платформу, ID установки не шлёт (`AURAD-0026`, ревью спеки `AURAT-0230-008`).
+4. **Офлайн-копия ключа подписи** (`~/.aura-ota/bundle-signing-key.json`) — у владельца, до production. Без неё
+   потеря Mac означает конец OTA для этой сборки.
+
+## Play Console — «What's new» (≤ 500 знаков; самая длинная строка — 38)
+
+Одна строка — решение владельца: 1.3.0 уже у людей, а OTA им не видна. Скрипт проверил `- `, NFC и ș / ț в ro.
+Глоссарий таких слов не содержит. ga и mt берут en-US. Перевод манора, без отдельной вычитки.
+
+```
+<en-US>
+- Fixes and improvements.
+</en-US>
+<de-DE>
+- Fehlerbehebungen und Verbesserungen.
+</de-DE>
+<fr-FR>
+- Corrections et améliorations.
+</fr-FR>
+<es-ES>
+- Correcciones y mejoras.
+</es-ES>
+<pt-PT>
+- Correções e melhorias.
+</pt-PT>
+<it-IT>
+- Correzioni e miglioramenti.
+</it-IT>
+<nl-NL>
+- Oplossingen en verbeteringen.
+</nl-NL>
+<pl-PL>
+- Poprawki i ulepszenia.
+</pl-PL>
+<sv-SE>
+- Felrättningar och förbättringar.
+</sv-SE>
+<cs-CZ>
+- Opravy a vylepšení.
+</cs-CZ>
+<da-DK>
+- Fejlrettelser og forbedringer.
+</da-DK>
+<fi-FI>
+- Korjauksia ja parannuksia.
+</fi-FI>
+<el-GR>
+- Διορθώσεις και βελτιώσεις.
+</el-GR>
+<hu-HU>
+- Hibajavítások és fejlesztések.
+</hu-HU>
+<ro>
+- Remedieri și îmbunătățiri.
+</ro>
+<sk>
+- Opravy a vylepšenia.
+</sk>
+<sl>
+- Popravki in izboljšave.
+</sl>
+<hr>
+- Ispravci i poboljšanja.
+</hr>
+<bg>
+- Корекции и подобрения.
+</bg>
+<et>
+- Parandused ja täiustused.
+</et>
+<lv>
+- Labojumi un uzlabojumi.
+</lv>
+<lt>
+- Pataisymai ir patobulinimai.
+</lt>
+```
+
+## Проверка в internal testing (до production)
+
+1. Поставить 41 из internal testing. В профиле версия «1.0.0» — это ожидаемо: `APP_VERSION` не следит за
+   `version.properties` (бэклог).
+2. Пробный OTA-бандл — исправление `APP_VERSION` на «1.4.0», только JS.
+   - Коммит в develop — по «да» владельца.
+   - Публикация: `npm run ota:prod -- --build 41 --rollout 100 --yes`, только по «да» владельца. Сборка 41 пока
+     только у тестировщиков, поэтому 100% никого лишнего не задевает.
+3. Холодный старт и пара секунд на скачивание, затем второй холодный старт. В профиле — «1.4.0».
+4. `bundle disable <id>`, затем холодный старт: бандл откатился, в профиле снова «1.0.0». После этого бандл
+   включить обратно или опубликовать заново.
+5. `adb logcat | grep '\[ota\]'` — при успехе пусто.
+
+## Известное
+
+- `APP_VERSION` в профиле не следует за `version.properties`. Пробный бандл ставит 1.4.0. Чтобы версия всегда
+  совпадала, её надо брать из натива — это сборка для стора, бэклог.
