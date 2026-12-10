@@ -45,3 +45,25 @@ Do not change anything else. After publishing, the page must still have sections
 - §07: записи подпадают под «Purchases, balance and sessions» — не меньше семи лет, после удаления аккаунта без
   имени и телефона.
 - `/delete-account/`: их покрывает «records of purchases, balance and paid sessions».
+
+## Опубликовано 2026-12-10 — сверка манора
+
+Владелец: «опубликовал, проверь».
+
+- **Сайт целиком отдавал 404 сразу после публикации.** На всех адресах `aura-app.cc` (главная, `/privacy/`,
+  `/terms/`, `/delete-account/`, `www.`) была Netlify-страница «Page not found». Владельцу предложен откат деплоя в
+  Netlify. Через несколько минут, на «проверь еще раз», все пять адресов отвечали 200.
+- **Сверка.** Манор снял страницу headless Chrome (`--dump-dom`) и сравнил текст со снимком того же утра, до
+  публикации.
+  - Изменились ровно три места, все слово в слово по промпту:
+    1. «Last updated»: 9 December 2026 → 10 December 2026.
+    2. §02 «Payments, balance and sessions»: после «…and any refund or dispute.» стоит «When you book, start or
+       extend a session, or pay in the web app, we also keep a record of what you confirmed: which version of the
+       text, in which language, and when.»
+    3. §03: сразу после строки «Processing credit purchases, sessions and refunds, and keeping accounting records»
+       идёт строка «Keeping a record of what you confirmed when you book or pay, to show it if there is a dispute» —
+       «Legitimate interests».
+  - Якоря `#s01` … `#s13` на месте, по одному. Ссылки на странице те же, что утром.
+  - `/terms/` и главная не изменились против снимков 2026-12-09.
+- **Итог.** Обработка, которую ведут 1.3.0 (уже в production), веб (`CARD_TERMS`) и 1.4.0, описана. Зависимость
+  `AURAT-0233` («Privacy до production») снята.
