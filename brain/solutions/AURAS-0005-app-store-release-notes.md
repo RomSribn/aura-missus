@@ -20,6 +20,8 @@ in which languages. The owner asked for this on 2026-11-08: «нужны рел�
   - version and track;
   - commit, build command, artifact and its SHA-256;
   - server dependency and order;
+  - the build record's env fingerprint and the first 12 characters of its native fingerprint (Android; `npm run
+    ota:record` prints both);
   - what is in the build (tasks);
   - "What's new" in en-US and in all 21 Play listing languages, as one block to paste;
   - what to check before production.
@@ -40,6 +42,11 @@ in which languages. The owner asked for this on 2026-11-08: «нужны рел�
 | Android 1.2.0 (38) | production | `AURAT-0201-001-release-notes` | in production; closed 2026-11-09 (`AURAT-0201-003`) |
 
 Earlier builds (up to 1.1.0, 37) had notes in their own task steps, en-US only: for example `AURAT-0152-009`, `0182`.
+
+OTA updates (`AURAT-0230`, from the first Android build with OTA on). A JS-only update published over the air
+gets a row here too. Its notes are a section of the target build's notes file, headed `OTA <date> → <versionCode>`,
+en-US only — there is no store listing to paste into. Example row:
+`| Android 1.4.0 (41) | OTA prod | AURAT-NNNN-001-release-notes § OTA 2026-12-20 → 41 | … |`. Steps: `aura-release` §4.
 
 ## Next
 - iOS: when iOS releases start (`AURAT-0190`), add the App Store "What's New" and the TestFlight "What to Test" in
