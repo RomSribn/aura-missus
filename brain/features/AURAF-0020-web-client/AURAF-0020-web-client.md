@@ -153,11 +153,11 @@ Source spec: `/Volumes/Work/personal/aura_web/design_handoff_aura_web/{README,ST
 |---|-----|-----|-----|----|----|-----|------|
 | AURAF-0020-054 | me   | ✓ | ✓ | ✗ | — |   | Сумма в USD — с «$» на всех языках, как в приложении с `AURAT-0174` (генератор форматов, `currencyDisplay: 'narrowSymbol'`: bg «1,90 $», nl «$ 1,90»). Сейчас веб пишет по CLDR — bg «щ.д.», в ряде языков «US$» / «USD», — и клиенты расходятся; длинный символ к тому же выталкивал цену из ячейки профиля приложения |
 
-Web2app (владелец 2026-12-10, `AURAT-0239`; `AURAI-0015`): ссылка с веба на приложение в Google Play.
+Web2app (владелец 2026-12-10, `AURAT-0239`; `/me` и компьютер — 2026-12-11, `AURAT-0240`; `AURAI-0015`): ссылка с веба на приложение в Google Play.
 
 | # | Src | Own | App | UI | BE | Del | Item |
 |---|-----|-----|-----|----|----|-----|------|
-| AURAF-0020-055 | me   | ✓ | — | ✓ | — |   | На Android веб ведёт в приложение Aura в Google Play (`cc.silvermind.aura`): карточка на `/booked` (приложение скажет, когда сессия начнётся) и на Home — гостю и вошедшему, ниже Ask, закрывается «×» навсегда на устройстве; кнопка — тёмная «Get it on Google Play» лендинга aura-app.cc, под текстом во всю ширину, когда карточка уже 600px. Ссылка с `referrer` `utm_source=web&utm_medium=web2app&utm_campaign=<booked\|home>` — установки видны в Play Console. На iPhone и десктопе — ничего; клик в Meta не уходит (слова `ads-v1`). Вход в приложении — тем же номером (`AURAT-0239`) |
+| AURAF-0020-055 | me   | ✓ | — | ✓ | — |   | На Android веб ведёт в приложение Aura в Google Play (`cc.silvermind.aura`): карточка на `/booked` (приложение скажет, когда сессия начнётся) и на Home — гостю и вошедшему, ниже Ask, закрывается «×» навсегда на устройстве; кнопка — тёмная «Get it on Google Play» лендинга aura-app.cc, под текстом во всю ширину, когда карточка уже 600px. Ссылка с `referrer` `utm_source=web&utm_medium=web2app&utm_campaign=<booked\|home\|me>` — установки видны в Play Console. Home и `/booked` — только Android. В профиле `/me` — постоянное место без «×» в рейле под разделами (на телефоне — после строк разделов): на Android и на компьютере, где Google Play ставит приложение на телефон («Google Play installs it on your Android phone or tablet from here»); рейл прилипает только на экранах от 880px (`AURAT-0240`). На iPhone / iPad (и iPadOS-как-Mac) — нигде; клик в Meta не уходит (слова `ads-v1`). Вход в приложении — тем же номером (`AURAT-0239`) |
 
 ## NOT in scope
 - Голосовые и видеозвонки — их нет в продукте.
