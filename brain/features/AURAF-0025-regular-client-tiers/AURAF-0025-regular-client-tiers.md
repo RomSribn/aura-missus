@@ -218,6 +218,8 @@ Moon (−25%) на каждую сессию и продление. Уровен
 Цвета:
 - уровень — gold: плашка `goldLight`, текст и иконка `goldInk` #7A5A1E — заводит `AURAT-0247` с тестом;
 - зачёркнутая цена — `inkStruck`;
+- шевроны и иконки-декор — `inkDecor`, спиннер — `spinner` (псевдонимы из `AURAT-0247`; ESLint запрещает
+  `color` цветами teal / accent / ink3 / accentStrong / tealStrong);
 - остальное — контрастная палитра `AURAT-0247` (`accentInk`, `tealInk`, `accentStrong`, `tealStrong`, `ink2`).
 
 Слот приложения стартует после `AURAT-0247` («сперва» она — владелец). Если 0247 не влита — недостающие
