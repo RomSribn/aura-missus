@@ -37,6 +37,9 @@ in which languages. The owner asked for this on 2026-11-08: «нужны рел�
 
 | Build | Track | Notes | Status |
 |---|---|---|---|
+| Android 1.4.0 (41) | OTA prod | `AURAT-0233-001-release-notes` § OTA 2026-12-12 → 41 | v3 `01a26c3a…`, 100%: text contrast palette and pale field placeholders (AURAT-0247); carries AURAT-0242 to every install |
+| Android 1.4.0 (41) | OTA prod | `AURAT-0233-001-release-notes` § OTA 2026-12-11 → 41 | v2 `01a265bc…`, 10%: platform header in every BFF request (AURAT-0242) |
+| Android 1.4.0 (41) | OTA prod | `AURAT-0233-002-internal-testing-ota-check` | v1 `01a25ff8…`, 100%: trial bundle, profile version 1.4.0 (AURAT-0233) |
 | Android 1.4.0 (41) | internal testing → production | `AURAT-0233-001-release-notes` | built 2026-12-10: first build with over-the-air JS updates (AURAT-0230); internal testing first — OTA check on the owner's phone |
 | Android 1.3.0 (40) | internal testing → production | `AURAT-0229-001-release-notes` | built 2026-12-09: consent box before paying for a session, one active-sessions read (429), booking and large text; before production — Privacy `AURAT-0209-027` |
 | Android 1.2.1 (39) | production (hotfix) | `AURAT-0203-001-release-notes` | built 2026-11-09: restore crash fix (R8 keep names) |
