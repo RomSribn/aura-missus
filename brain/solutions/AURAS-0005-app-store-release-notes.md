@@ -37,6 +37,7 @@ in which languages. The owner asked for this on 2026-11-08: «нужны рел�
 
 | Build | Track | Notes | Status |
 |---|---|---|---|
+| Android 1.4.0 (41) | OTA prod | `AURAT-0233-001-release-notes` § OTA 2026-12-13 → 41 | v4 `01a27075…`, 100%: Moon levels in the app, hidden until `LOYALTY_LAUNCHED_AT` (AURAT-0250, AURAT-0256); booking shows the charged amount (AURAT-0260); pt-PT plurals (AURAT-0259); no «Spent» line (AURAT-0262) |
 | Android 1.4.0 (41) | OTA prod | `AURAT-0233-001-release-notes` § OTA 2026-12-12 → 41 | v3 `01a26c3a…`, 100%: text contrast palette and pale field placeholders (AURAT-0247); carries AURAT-0242 to every install |
 | Android 1.4.0 (41) | OTA prod | `AURAT-0233-001-release-notes` § OTA 2026-12-11 → 41 | v2 `01a265bc…`, 10%: platform header in every BFF request (AURAT-0242) |
 | Android 1.4.0 (41) | OTA prod | `AURAT-0233-002-internal-testing-ota-check` | v1 `01a25ff8…`, 100%: trial bundle, profile version 1.4.0 (AURAT-0233) |
