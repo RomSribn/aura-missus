@@ -37,6 +37,7 @@ in which languages. The owner asked for this on 2026-11-08: «нужны рел�
 
 | Build | Track | Notes | Status |
 |---|---|---|---|
+| Android 1.4.0 (41) | OTA prod | `AURAT-0233-001-release-notes` § OTA 2026-12-14 → 41 (v6) | v6 `01a27448…`, 100%: 2-minute alert from the server push, no double alert, session notifications reconciled with the server (AURAT-0269) |
 | Android 1.4.0 (41) | OTA prod | `AURAT-0233-001-release-notes` § OTA 2026-12-14 → 41 | v5 `01a273d0…`, 100%: session timer and 2-minute alert (AURAT-0264); notification taps at cold start open the thread (AURAT-0267); Moon discount on advisors (AURAT-0265); extension ladder, hidden until `EXTENSION_LADDER_LAUNCHED_AT` (AURAT-0252) |
 | Android 1.4.0 (41) | OTA prod | `AURAT-0233-001-release-notes` § OTA 2026-12-13 → 41 | v4 `01a27075…`, 100%: Moon levels in the app, hidden until `LOYALTY_LAUNCHED_AT` (AURAT-0250, AURAT-0256); booking shows the charged amount (AURAT-0260); pt-PT plurals (AURAT-0259); no «Spent» line (AURAT-0262) |
 | Android 1.4.0 (41) | OTA prod | `AURAT-0233-001-release-notes` § OTA 2026-12-12 → 41 | v3 `01a26c3a…`, 100%: text contrast palette and pale field placeholders (AURAT-0247); carries AURAT-0242 to every install |
