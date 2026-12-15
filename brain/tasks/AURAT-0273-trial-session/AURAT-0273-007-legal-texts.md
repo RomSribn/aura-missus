@@ -118,3 +118,11 @@ Do not change anything else. After publishing, the page must still have sections
    - BFF main с миграциями `0272` / `0274` / `0276`;
    - на проде `TAROT_GUEST_CLAIM_KEY`, `TRIAL_SESSION_ENABLED`, `desk:setup`;
    - web main.
+
+## Ответы владельца (2026-12-15, AskUserQuestion манора, дословно)
+
+- Тексты: «Одобрить с пунктом 7 (Recommended)» — оба промпта как есть, с пунктом 7 Privacy.
+- Р2, строка в квизе: «Не нужно».
+- Р3, согласие для вопроса брони: «оставь в беклоге на потом» — записано в бэклог (`active-work.md`, Paused).
+
+Дальше: владелец отправляет оба промпта в Claude Design и публикует, манор сверяет живые страницы.
