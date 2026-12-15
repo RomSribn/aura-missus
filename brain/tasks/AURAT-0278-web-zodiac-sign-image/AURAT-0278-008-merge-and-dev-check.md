@@ -29,7 +29,7 @@ AskUserQuestion манора, дословно: «Влить (Recommended)».
 
 - `wts-finish slave-2` (aura-web-manor): develop `94e03b6..fffd22c`.
 - Шаги слота 001–007 в missus ещё не закоммичены. Они придут при `wts-release`.
-- web-dev развёрнут из `fffd22c` (Coolify, 11:03:03 UTC).
+- web-dev развёрнут из `fffd22c` (Coolify, 10:03:03 UTC).
 - Чистый headless Chrome, экран 390×844, квиз до шага знака. Проверены 21.05.1994 → «Ana, your sign is Gemini» и
   15.04.1990 → «… Aries».
 - Картинка `zodiac/gemini.webp` / `aries.webp` загружена (`naturalWidth` 512), 124×124 в круге 144 px.

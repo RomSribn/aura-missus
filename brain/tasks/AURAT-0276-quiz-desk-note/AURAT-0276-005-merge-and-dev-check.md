@@ -26,7 +26,7 @@ Date: 2026-12-15 · Манор `manor-1d`.
 
 ## bff-dev
 
-- Развёрнут из `a441959` (Coolify, 11:15:46 UTC).
+- Развёрнут из `a441959` (Coolify, 10:15:46 UTC).
 - Dev-база: колонки `quizTopic`, `quizSituation`, `quizPickedQuestion`, `quizCardId` на месте;
   `20261215120000_session_quiz` применена.
 - Номер №4 (Ana: имя и дата рождения в профиле — из квиза) пополнен в песочнице. Бронь у Marta Nebula на 17.12 08:00 UTC,

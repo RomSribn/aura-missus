@@ -29,7 +29,7 @@ Date: 2026-12-15 · Манор `manor-1d`.
 
 - `wts-finish slave-1` (aura-web-manor): develop `a420a6f..94e03b6`, missus `ac683a4`.
 - Слот остаётся на ветке до приёмки `AURAT-0238` / `AURAT-0275`.
-- web-dev развёрнут из `94e03b6` (Coolify, 10:32:52 UTC). `/`, `/start`, `/start/result`, `/chats` → 200.
+- web-dev развёрнут из `94e03b6` (Coolify, 09:32:52 UTC). `/`, `/start`, `/start/result`, `/chats` → 200.
 - В бандле есть «Tick the box above to start.» и «Online · free trial».
 
 ## Дальше

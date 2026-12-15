@@ -15,7 +15,7 @@ Date: 2026-12-15 · Манор `manor-1d`.
 
 Слово владельца: «Влить и проверить (Recommended)». `wts-finish slave-3` (aura-web-manor): develop `fffd22c..3efd061`.
 
-## web-dev (`3efd061`, Coolify 11:42:47 UTC)
+## web-dev (`3efd061`, Coolify 10:42:47 UTC)
 
 Шапка — чистый headless Chrome, снимки в `/Users/romansribnyi/.claude/jobs/5e81b576/tmp/shots-0277/`:
 - На шагах квиза до карты шапка светлая.

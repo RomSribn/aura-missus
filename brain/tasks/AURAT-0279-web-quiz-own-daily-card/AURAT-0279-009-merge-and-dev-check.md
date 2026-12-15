@@ -19,7 +19,7 @@ Date: 2026-12-15 · Манор `manor-1d`.
 
 `wts-finish slave-2` (aura-web-manor): develop `3efd061..110a668`. Мёрж — по тому же слову владельца.
 
-## web-dev (`110a668`, Coolify 12:13:53 UTC)
+## web-dev (`110a668`, Coolify 11:13:53 UTC)
 
 Чистый headless Chrome:
 - Гость в новом профиле: шаг карты квиза — «Four of Swords», своя гостевая карта вкладки, как раньше.
