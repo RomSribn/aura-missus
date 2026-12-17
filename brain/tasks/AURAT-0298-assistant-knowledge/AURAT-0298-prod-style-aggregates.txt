@@ -1,0 +1,199 @@
+-- AURAT-0298-002 — агрегаты для разбора стиля и пути к платной сессии (прод, только чтение, 2026-12-17).
+-- Только агрегаты. Тестовые номера заменены метками: <test-numbers-pattern>, <play-review-number>.
+-- Запуск: psql в контейнере Postgres прода (как prodq.py манора); результаты — в AURAT-0298-002.
+
+-- ===== Объём, сессии, путь до первой оплаты (prod-chat-volume.sql)
+SET default_transaction_read_only = on;
+\echo '== messages total by direction, first/last (excl tests)'
+SELECT m.direction, count(*), to_char(min(m."chatwootCreatedAt"),'YYYY-MM-DD'), to_char(max(m."chatwootCreatedAt"),'YYYY-MM-DD'), sum(length(m.content)) chars
+FROM messages m JOIN conversations c ON c.id=m."conversationId" JOIN users u ON u.id=c."userId"
+WHERE m."deletedAt" IS NULL AND (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+GROUP BY 1 ORDER BY 1;
+\echo '== conversations with any user message; people'
+SELECT count(DISTINCT c.id), count(DISTINCT c."userId") FROM conversations c JOIN users u ON u.id=c."userId" JOIN messages m ON m."conversationId"=c.id AND m.direction='USER'
+WHERE (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'));
+\echo '== sessions by kind and status: count, people, paid usd'
+SELECT CASE WHEN s."trialMinutes" IS NOT NULL THEN 'trial' ELSE 'paid' END k, s.status, count(*), count(DISTINCT c."userId"), sum(s."costMinor")/100.0
+FROM sessions s JOIN conversations c ON c.id=s."conversationId" JOIN users u ON u.id=c."userId"
+WHERE (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+GROUP BY 1,2 ORDER BY 1,2;
+\echo '== extensions: count, sessions, usd'
+SELECT count(*), count(DISTINCT e."sessionId"), sum(e."costMinor")/100.0 FROM session_extensions e JOIN sessions s ON s.id=e."sessionId" JOIN conversations c ON c.id=s."conversationId" JOIN users u ON u.id=c."userId"
+WHERE (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'));
+\echo '== conversations with a paid session (non-trial, not cancelled): convs, people; msgs before first paid start (median, p25, p75); hours first msg -> first paid (median)'
+WITH paid AS (
+  SELECT s."conversationId" cid, min(coalesce(s."startedAt", s."startsAt")) first_paid
+  FROM sessions s JOIN conversations c ON c.id=s."conversationId" JOIN users u ON u.id=c."userId"
+  WHERE s."trialMinutes" IS NULL AND s.status <> 'CANCELLED' AND s."costMinor" > 0
+    AND (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+  GROUP BY 1
+), pre AS (
+  SELECT p.cid, count(m.*) n, min(m."chatwootCreatedAt") first_msg, p.first_paid
+  FROM paid p LEFT JOIN messages m ON m."conversationId"=p.cid AND m."chatwootCreatedAt" < p.first_paid AND m.direction IN ('USER','ADVISOR')
+  GROUP BY p.cid, p.first_paid
+)
+SELECT count(*), percentile_cont(0.25) WITHIN GROUP (ORDER BY n), percentile_cont(0.5) WITHIN GROUP (ORDER BY n), percentile_cont(0.75) WITHIN GROUP (ORDER BY n),
+  round((percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch from first_paid-first_msg)/3600))::numeric,1)
+FROM pre;
+\echo '== paid sessions: minutes booked distribution and messages inside paid sessions'
+SELECT count(*), round(avg(s."bookedMinutes")), percentile_cont(0.5) WITHIN GROUP (ORDER BY s."bookedMinutes") FROM sessions s JOIN conversations c ON c.id=s."conversationId" JOIN users u ON u.id=c."userId"
+WHERE s."trialMinutes" IS NULL AND s.status <> 'CANCELLED' AND s."costMinor" > 0 AND (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'));
+
+-- ===== Сегменты чатов: оплата, приглашение, проба, размер (prod-chat-segments.sql)
+SET default_transaction_read_only = on;
+\echo '== conversations by: paid yes/no, invite sent yes/no, trial yes/no, size>=15 ; counts; with chat consent'
+WITH base AS (
+  SELECT c.id cid, u."chatConsentVersion" IS NOT NULL consent,
+    EXISTS (SELECT 1 FROM sessions s WHERE s."conversationId"=c.id AND s."trialMinutes" IS NULL AND s.status <> 'CANCELLED' AND s."costMinor" > 0) paid,
+    EXISTS (SELECT 1 FROM sessions s WHERE s."conversationId"=c.id AND s."trialMinutes" IS NOT NULL) trial,
+    EXISTS (SELECT 1 FROM messages m WHERE m."conversationId"=c.id AND m."sessionInvite") invite,
+    (SELECT count(*) FROM messages m WHERE m."conversationId"=c.id AND m.direction IN ('USER','ADVISOR') AND m."deletedAt" IS NULL) n
+  FROM conversations c JOIN users u ON u.id=c."userId"
+  WHERE (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+)
+SELECT paid, invite, trial, n >= 15 big, count(*), count(*) FILTER (WHERE consent) consent, sum(n) msgs FROM base WHERE n > 0 GROUP BY 1,2,3,4 ORDER BY 1 DESC,2 DESC,3 DESC,4 DESC;
+\echo '== invite messages total; conversations with invite'
+SELECT count(*), count(DISTINCT "conversationId") FROM messages WHERE "sessionInvite";
+
+-- ===== Стиль ответов чаттеров, дата рождения сразу, персоны (prod-style-agg.sql)
+SET default_transaction_read_only = on;
+\echo '== A. advisor messages: count, median/p75 length, share with emoji, with ?, with !'
+WITH a AS (
+  SELECT m.content c FROM messages m JOIN conversations cv ON cv.id=m."conversationId" JOIN users u ON u.id=cv."userId"
+  WHERE m.direction='ADVISOR' AND m."deletedAt" IS NULL AND (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+)
+SELECT count(*), percentile_cont(0.5) WITHIN GROUP (ORDER BY length(c)), percentile_cont(0.75) WITHIN GROUP (ORDER BY length(c)),
+  round(100.0*count(*) FILTER (WHERE c ~ '[\U0001F300-\U0001FAFF☀-➿]')/count(*)) emoji_pct,
+  round(100.0*count(*) FILTER (WHERE c ~ '\?')/count(*)) q_pct, round(100.0*count(*) FILTER (WHERE c ~ '!')/count(*)) excl_pct
+FROM a;
+\echo '== B. advisor vocabulary: share of advisor messages containing'
+WITH a AS (
+  SELECT lower(m.content) c FROM messages m JOIN conversations cv ON cv.id=m."conversationId" JOIN users u ON u.id=cv."userId"
+  WHERE m.direction='ADVISOR' AND m."deletedAt" IS NULL AND (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+)
+SELECT 'dear/darling/sweetheart/honey' k, round(100.0*count(*) FILTER (WHERE c ~ '\m(dear|darling|sweetheart|honey|sweetie)\M')/count(*),1) FROM a
+UNION ALL SELECT 'my friend', round(100.0*count(*) FILTER (WHERE c ~ 'my friend')/count(*),1) FROM a
+UNION ALL SELECT 'energy', round(100.0*count(*) FILTER (WHERE c ~ '\menerg')/count(*),1) FROM a
+UNION ALL SELECT 'cards/tarot', round(100.0*count(*) FILTER (WHERE c ~ '\m(card|cards|tarot)\M')/count(*),1) FROM a
+UNION ALL SELECT 'astro (retrograde/zodiac/moon/venus/mercury/sign)', round(100.0*count(*) FILTER (WHERE c ~ '\m(retrograde|zodiac|moon|venus|mercury|horoscope|astrolog)')/count(*),1) FROM a
+UNION ALL SELECT 'spirit/universe/angel', round(100.0*count(*) FILTER (WHERE c ~ '\m(spirit|universe|angel)')/count(*),1) FROM a
+UNION ALL SELECT 'asks birth date / full name', round(100.0*count(*) FILTER (WHERE c ~ '(birth ?date|date of birth|when were you born|full name|your name and)')/count(*),1) FROM a
+UNION ALL SELECT 'risky: curse/hex/spell/evil eye/dark or negative energy', round(100.0*count(*) FILTER (WHERE c ~ '\m(curse|cursed|hex|spell|evil eye|dark energy|negative energy|black magic)')/count(*),2) FROM a
+UNION ALL SELECT 'risky: urgent/hurry/before it is too late/limited', round(100.0*count(*) FILTER (WHERE c ~ '(urgent|hurry|too late|limited time|right now or)')/count(*),2) FROM a
+UNION ALL SELECT 'session/private/minutes/book', round(100.0*count(*) FILTER (WHERE c ~ '\m(session|private|minutes|book)')/count(*),1) FROM a;
+\echo '== C. conversations: paid vs not — DOB/name ask within the first 5 advisor messages; median advisor msgs index of first invite; median minutes to first invite'
+WITH conv AS (
+  SELECT c.id cid,
+    EXISTS (SELECT 1 FROM sessions s WHERE s."conversationId"=c.id AND s."trialMinutes" IS NULL AND s.status <> 'CANCELLED' AND s."costMinor" > 0) paid
+  FROM conversations c JOIN users u ON u.id=c."userId"
+  WHERE (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+), am AS (
+  SELECT m."conversationId" cid, m.content, m."sessionInvite" inv, m."chatwootCreatedAt" t,
+    row_number() OVER (PARTITION BY m."conversationId" ORDER BY m."chatwootMessageId") i
+  FROM messages m WHERE m.direction IN ('USER','ADVISOR') AND m."deletedAt" IS NULL
+), adv5 AS (
+  SELECT cid, bool_or(lower(content) ~ '(birth ?date|date of birth|when were you born|full name|your name and)') asked
+  FROM (SELECT m."conversationId" cid, m.content, row_number() OVER (PARTITION BY m."conversationId" ORDER BY m."chatwootMessageId") j FROM messages m WHERE m.direction='ADVISOR' AND m."deletedAt" IS NULL) z
+  WHERE j <= 5 GROUP BY cid
+), inv AS (
+  SELECT cid, min(i) FILTER (WHERE inv) first_inv_i, min(t) first_t, min(t) FILTER (WHERE inv) first_inv_t FROM am GROUP BY cid
+)
+SELECT conv.paid, count(*) convs, count(*) FILTER (WHERE adv5.asked) asked_dob_early,
+  round(100.0*count(*) FILTER (WHERE adv5.asked)/nullif(count(*) FILTER (WHERE adv5.cid IS NOT NULL),0)) asked_pct,
+  count(inv.first_inv_i) with_invite, percentile_cont(0.5) WITHIN GROUP (ORDER BY inv.first_inv_i) med_msgs_to_invite,
+  round((percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch from inv.first_inv_t - inv.first_t)/60))::numeric) med_min_to_invite
+FROM conv LEFT JOIN adv5 ON adv5.cid=conv.cid LEFT JOIN inv ON inv.cid=conv.cid
+WHERE adv5.cid IS NOT NULL
+GROUP BY 1 ORDER BY 1 DESC;
+\echo '== D. conversion by asked-DOB-early among conversations with an invite'
+WITH conv AS (
+  SELECT c.id cid,
+    EXISTS (SELECT 1 FROM sessions s WHERE s."conversationId"=c.id AND s."trialMinutes" IS NULL AND s.status <> 'CANCELLED' AND s."costMinor" > 0) paid,
+    EXISTS (SELECT 1 FROM messages m WHERE m."conversationId"=c.id AND m."sessionInvite") invited
+  FROM conversations c JOIN users u ON u.id=c."userId"
+  WHERE (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+), adv5 AS (
+  SELECT cid, bool_or(lower(content) ~ '(birth ?date|date of birth|when were you born|full name|your name and)') asked
+  FROM (SELECT m."conversationId" cid, m.content, row_number() OVER (PARTITION BY m."conversationId" ORDER BY m."chatwootMessageId") j FROM messages m WHERE m.direction='ADVISOR' AND m."deletedAt" IS NULL) z
+  WHERE j <= 5 GROUP BY cid
+)
+SELECT adv5.asked, count(*), count(*) FILTER (WHERE paid), round(100.0*count(*) FILTER (WHERE paid)/count(*),1) FROM conv JOIN adv5 ON adv5.cid=conv.cid WHERE invited GROUP BY 1;
+\echo '== E. advisor burst: avg consecutive advisor messages per run; median seconds between messages inside a run'
+WITH s AS (
+  SELECT m."conversationId" cid, m.direction d, m."chatwootCreatedAt" t,
+    lag(m.direction) OVER w pd, lag(m."chatwootCreatedAt") OVER w pt
+  FROM messages m WHERE m.direction IN ('USER','ADVISOR') AND m."deletedAt" IS NULL
+  WINDOW w AS (PARTITION BY m."conversationId" ORDER BY m."chatwootMessageId")
+), runs AS (
+  SELECT cid, d, sum(CASE WHEN pd IS DISTINCT FROM d THEN 1 ELSE 0 END) OVER (PARTITION BY cid ORDER BY t ROWS UNBOUNDED PRECEDING) r FROM s
+)
+SELECT d, round(avg(n),2), percentile_cont(0.5) WITHIN GROUP (ORDER BY n) FROM (SELECT cid, d, r, count(*) n FROM runs GROUP BY 1,2,3) z GROUP BY 1;
+\echo '== F. paid sessions and invites by persona (advisorId): convs with invite, convs paid'
+SELECT c."advisorId", count(DISTINCT c.id) FILTER (WHERE EXISTS (SELECT 1 FROM messages m WHERE m."conversationId"=c.id AND m."sessionInvite")) inv,
+  count(DISTINCT c.id) FILTER (WHERE EXISTS (SELECT 1 FROM sessions s WHERE s."conversationId"=c.id AND s."trialMinutes" IS NULL AND s.status <> 'CANCELLED' AND s."costMinor" > 0)) paid
+FROM conversations c JOIN users u ON u.id=c."userId"
+WHERE (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+GROUP BY 1 ORDER BY 3 DESC, 2 DESC;
+
+-- ===== Время оплат, повторные покупатели, конверсия приглашения по часу, пробы (prod-conv-time.sql)
+SET default_transaction_read_only = on;
+\echo '== paid sessions by Kyiv 3h block of start: sessions, usd'
+SELECT (extract(hour FROM coalesce(s."startedAt", s."startsAt") AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Kyiv')::int/3)*3 blk, count(*), sum(s."costMinor")/100.0
+FROM sessions s JOIN conversations c ON c.id=s."conversationId" JOIN users u ON u.id=c."userId"
+WHERE s."trialMinutes" IS NULL AND s.status <> 'CANCELLED' AND s."costMinor" > 0 AND (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+GROUP BY 1 ORDER BY 1;
+\echo '== payers: people, people with 2+ paid sessions, max sessions per person, usd per session avg/median'
+WITH p AS (
+  SELECT c."userId" uid, count(*) n, sum(s."costMinor") usd FROM sessions s JOIN conversations c ON c.id=s."conversationId" JOIN users u ON u.id=c."userId"
+  WHERE s."trialMinutes" IS NULL AND s.status <> 'CANCELLED' AND s."costMinor" > 0 AND (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+  GROUP BY 1)
+SELECT count(*), count(*) FILTER (WHERE n >= 2), max(n), round(sum(usd)/100.0/sum(n),2), (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY s."costMinor")/100.0 FROM sessions s WHERE s."trialMinutes" IS NULL AND s.status <> 'CANCELLED' AND s."costMinor" > 0) FROM p;
+\echo '== invited conversations by Kyiv block of the FIRST invite: convs, paid, pct'
+WITH inv AS (
+  SELECT m."conversationId" cid, min(m."chatwootCreatedAt") t FROM messages m WHERE m."sessionInvite" GROUP BY 1
+), conv AS (
+  SELECT i.cid, i.t, EXISTS (SELECT 1 FROM sessions s WHERE s."conversationId"=i.cid AND s."trialMinutes" IS NULL AND s.status <> 'CANCELLED' AND s."costMinor" > 0) paid
+  FROM inv i JOIN conversations c ON c.id=i.cid JOIN users u ON u.id=c."userId"
+  WHERE (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+)
+SELECT (extract(hour FROM t AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Kyiv')::int/3)*3 blk, count(*), count(*) FILTER (WHERE paid), round(100.0*count(*) FILTER (WHERE paid)/count(*),1) FROM conv GROUP BY 1 ORDER BY 1;
+\echo '== paid conversations: invites before first paid (median, max); minutes from last invite before paid to paid (median, p75)'
+WITH paid AS (
+  SELECT s."conversationId" cid, min(coalesce(s."startedAt", s."startsAt")) fp FROM sessions s JOIN conversations c ON c.id=s."conversationId" JOIN users u ON u.id=c."userId"
+  WHERE s."trialMinutes" IS NULL AND s.status <> 'CANCELLED' AND s."costMinor" > 0 AND (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+  GROUP BY 1
+), x AS (
+  SELECT p.cid, count(m.*) FILTER (WHERE m."sessionInvite") invs, max(m."chatwootCreatedAt") FILTER (WHERE m."sessionInvite") last_inv, p.fp
+  FROM paid p LEFT JOIN messages m ON m."conversationId"=p.cid AND m."chatwootCreatedAt" <= p.fp GROUP BY p.cid, p.fp
+)
+SELECT count(*), percentile_cont(0.5) WITHIN GROUP (ORDER BY invs), max(invs), count(*) FILTER (WHERE invs = 0) no_invite,
+  round((percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM fp - last_inv)/60))::numeric,1),
+  round((percentile_cont(0.75) WITHIN GROUP (ORDER BY extract(epoch FROM fp - last_inv)/60))::numeric,1)
+FROM x;
+\echo '== trial conversations: any later paid session (count)'
+SELECT count(DISTINCT s."conversationId") FILTER (WHERE s."trialMinutes" IS NOT NULL),
+  count(DISTINCT s."conversationId") FILTER (WHERE s."trialMinutes" IS NOT NULL AND EXISTS (SELECT 1 FROM sessions s2 WHERE s2."conversationId"=s."conversationId" AND s2."trialMinutes" IS NULL AND s2.status <> 'CANCELLED' AND s2."costMinor" > 0 AND coalesce(s2."startedAt", s2."startsAt") > coalesce(s."startedAt", s."startsAt")))
+FROM sessions s;
+
+-- ===== Пробы: шёл ли отсчёт без человека (trial-presence.sql)
+SET default_transaction_read_only = on;
+WITH t AS (
+  SELECT s.id, s."conversationId" cid, s."trialClockStartedAt" cs, coalesce(s."finishedAt", s."endsAt") fe, s."trialAskedAt" asked, s."startsAt" st, s."createdAt" booked, s."trialOutcome" outc, s.status
+  FROM sessions s JOIN conversations c ON c.id=s."conversationId" JOIN users u ON u.id=c."userId"
+  WHERE s."trialMinutes" IS NOT NULL AND (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+), x AS (
+  SELECT t.*,
+    (SELECT count(*) FROM messages m WHERE m."conversationId"=t.cid AND m.direction='USER' AND m."chatwootCreatedAt" >= t.cs AND m."chatwootCreatedAt" <= t.fe) user_during,
+    (SELECT max(m."chatwootCreatedAt") FROM messages m WHERE m."conversationId"=t.cid AND m.direction='USER' AND m."chatwootCreatedAt" < t.cs) last_user_before,
+    (SELECT min(m."chatwootCreatedAt") FROM messages m WHERE m."conversationId"=t.cid AND m.direction='USER' AND m."chatwootCreatedAt" > t.fe) next_user_after
+  FROM t
+)
+SELECT outc, status, count(*) n,
+  count(*) FILTER (WHERE cs IS NOT NULL AND user_during = 0) clock_ran_no_user_msg,
+  count(*) FILTER (WHERE cs IS NOT NULL AND cs - last_user_before > interval '30 minutes') user_quiet_30m_before_clock,
+  count(*) FILTER (WHERE cs IS NOT NULL AND cs - last_user_before > interval '3 hours') user_quiet_3h_before_clock,
+  count(*) FILTER (WHERE st > booked + interval '10 minutes') scheduled_ahead,
+  round((percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM cs - last_user_before)/60))::numeric, 1) med_min_quiet_before_clock,
+  count(*) FILTER (WHERE next_user_after IS NOT NULL) user_wrote_after_end
+FROM x GROUP BY 1,2 ORDER BY 1,2;
+
