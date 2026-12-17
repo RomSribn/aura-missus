@@ -87,3 +87,22 @@ Google Play: одно касание, карта уже привязана к а
   шторку, переход полоса ↔ шторка, смена суммы, конец окна) и **ни одна не дошла до успешного `confirm`**. Отказ
   карты (сессия остаётся открытой, потом человек уходит → `/cancel`) этим не исключается — это видно только в Stripe
   (данные Stripe — у владельца, манор спросит).
+
+## Дополнение 2026-12-17 — боевой Stripe (манор: дашборд и read-only Workbench, агрегаты)
+
+- Домены кошельков: в live один — `web.aura-app.cc`, Enabled, Apple Pay включён. HTML-заглушка SPA на пути
+  `.well-known` не мешает: регистрация домена в Stripe её не требует.
+- Вебхук «Aura BFF prod» (`/webhooks/stripe`, API `2026-10-28`) — 11 событий: `charge.dispute.created`,
+  `charge.dispute.funds_reinstated`, `charge.dispute.funds_withdrawn`, `charge.refunded`,
+  `checkout.session.async_payment_failed`, `checkout.session.async_payment_succeeded`, `checkout.session.completed`,
+  `checkout.session.expired`, `refund.created`, `refund.failed`, `refund.updated`. `payment_intent.payment_failed` и
+  `charge.failed` не подписаны. За неделю 17 доставок, 0 ошибок.
+- Способы оплаты по умолчанию: Cards, Apple Pay, Google Pay, Link; остальные выключены.
+- **Главное: с 15.12 00:00 UTC в live нет ни одного PaymentIntent.** 0 событий `payment_intent.created`,
+  `payment_intent.payment_failed`, `charge.failed`, `review.opened`, `radar.early_fraud_warning.created`. Событий
+  `checkout.session.expired` / `completed` — 12: ровно 12 строк `stripe_top_ups` (6 людей + 6 тестовых номеров),
+  все `CANCELLED`. Сессия Checkout создаёт PaymentIntent только при `confirm`, отказ карты дал бы PI и
+  `charge.failed`. **Никто не дошёл до отправки оплаты**: ни отказа карты, ни Radar, ни 3DS. Обрыв — до нажатия
+  Pay, либо Pay не прошёл проверку формы на клиенте (это будет `PayErrorForm` части A).
+- Radar: блоков и ревью нет.
+- Браузер: все 3 старта в снимке лога BFF — встроенный браузер Facebook; iOS / Android не разобрать.
