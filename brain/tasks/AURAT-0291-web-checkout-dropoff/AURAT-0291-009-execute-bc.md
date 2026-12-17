@@ -10,7 +10,7 @@
 - ← и × возвращают к полосе (не пока оплата в пути); сессия держится, новой нет.
 - Шаг — общий компонент `features/extend-session/ui/pay-step-sheet.tsx` (`PayStepSheet`), его же использует шторка
   продления (`SessionBlockSheet`). У полосы стрелка «Back to chat» — новый ключ `pay.backToChat` во всех 24 языках
-  (переводы взяты из `pages/checkout` `actions.chat` — та же фраза уже на вебе).
+  (переводы взяты из `pages/checkout` `next.chat` — та же фраза уже на вебе).
 - Удалены `onOtherWays` у `CardTopUpChoice` и `otherWays` у полосы (больше не нужны).
 
 ## B — одна сессия Stripe на одну покупку
