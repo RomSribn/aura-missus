@@ -1,0 +1,58 @@
+-- AURAT-0298: aggregates behind AURAF-0026 'Зачем' (prod, 2026-12-17, read-only).
+-- Test numbers are excluded; their literals are redacted here — the manor's own copy has them.
+SET default_transaction_read_only = on;
+\echo '== A. user/advisor messages per day, last 14 days (excl tests)'
+SELECT to_char(m."chatwootCreatedAt",'MM-DD') d,
+  count(*) FILTER (WHERE m.direction='USER') usr, count(*) FILTER (WHERE m.direction='ADVISOR') adv,
+  count(DISTINCT m."conversationId") FILTER (WHERE m.direction='USER') convs, count(DISTINCT c."userId") FILTER (WHERE m.direction='USER') people
+FROM messages m JOIN conversations c ON c.id=m."conversationId" JOIN users u ON u.id=c."userId"
+WHERE m."chatwootCreatedAt" >= now() - interval '14 days' AND m."deletedAt" IS NULL
+  AND (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+GROUP BY 1 ORDER BY 1;
+\echo '== B. avg length chars USER / ADVISOR (14 days)'
+SELECT m.direction, round(avg(length(m.content))) FROM messages m WHERE m."chatwootCreatedAt" >= now() - interval '14 days' AND m.direction IN ('USER','ADVISOR') GROUP BY 1;
+\echo '== C. wait for first advisor reply to a user turn (14 days)'
+WITH m AS (
+  SELECT m."conversationId" cid, m.direction, m."chatwootCreatedAt" t,
+         lag(m.direction) OVER (PARTITION BY m."conversationId" ORDER BY m."chatwootMessageId") prev_dir
+  FROM messages m JOIN conversations c ON c.id=m."conversationId" JOIN users u ON u.id=c."userId"
+  WHERE m."chatwootCreatedAt" >= now() - interval '14 days' AND m."deletedAt" IS NULL
+    AND (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+), turns AS (
+  SELECT cid, t FROM m WHERE direction='USER' AND (prev_dir IS NULL OR prev_dir <> 'USER')
+), rep AS (
+  SELECT tr.t, (SELECT min(m2."chatwootCreatedAt") FROM messages m2 WHERE m2."conversationId"=tr.cid AND m2.direction='ADVISOR' AND m2."chatwootCreatedAt" > tr.t) r FROM turns tr
+)
+SELECT CASE WHEN r IS NULL THEN '6 never' WHEN r-t < interval '5 minutes' THEN '1 <5m' WHEN r-t < interval '30 minutes' THEN '2 5-30m'
+  WHEN r-t < interval '2 hours' THEN '3 30m-2h' WHEN r-t < interval '8 hours' THEN '4 2-8h' ELSE '5 >8h' END b, count(*)
+FROM rep GROUP BY 1 ORDER BY 1;
+\echo '== D. user turns by Kyiv 3h block: turns, median wait min, share waited >30m or never'
+WITH m AS (
+  SELECT m."conversationId" cid, m.direction, m."chatwootCreatedAt" t,
+         lag(m.direction) OVER (PARTITION BY m."conversationId" ORDER BY m."chatwootMessageId") prev_dir
+  FROM messages m JOIN conversations c ON c.id=m."conversationId" JOIN users u ON u.id=c."userId"
+  WHERE m."chatwootCreatedAt" >= now() - interval '14 days' AND m."deletedAt" IS NULL
+    AND (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+), turns AS (
+  SELECT cid, t FROM m WHERE direction='USER' AND (prev_dir IS NULL OR prev_dir <> 'USER')
+), rep AS (
+  SELECT tr.t, (SELECT min(m2."chatwootCreatedAt") FROM messages m2 WHERE m2."conversationId"=tr.cid AND m2.direction='ADVISOR' AND m2."chatwootCreatedAt" > tr.t) r FROM turns tr
+)
+SELECT lpad(((extract(hour from (t AT TIME ZONE 'UTC') AT TIME ZONE 'Europe/Kyiv')::int/3)*3)::text,2,'0') kyiv_from, count(*) turns,
+  round((percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch from coalesce(r, now() AT TIME ZONE 'UTC') - t)/60))::numeric,1) median_min,
+  round(100.0*count(*) FILTER (WHERE r IS NULL OR r-t >= interval '30 minutes')/count(*)) pct_30m_plus
+FROM rep GROUP BY 1 ORDER BY 1;
+\echo '== E. advisor messages by Kyiv 3h block (14 days)'
+SELECT lpad(((extract(hour from (m."chatwootCreatedAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Europe/Kyiv')::int/3)*3)::text,2,'0') kyiv_from, count(*)
+FROM messages m WHERE m."chatwootCreatedAt" >= now() - interval '14 days' AND m.direction='ADVISOR' GROUP BY 1 ORDER BY 1;
+\echo '== F. trial outcomes, last 30 days (excl tests)'
+SELECT coalesce(s."trialOutcome"::text,'open/none') o, count(*) FROM sessions s JOIN conversations c ON c.id=s."conversationId" JOIN users u ON u.id=c."userId"
+WHERE s."trialMinutes" IS NOT NULL AND s."createdAt" >= now() - interval '30 days'
+  AND (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+GROUP BY 1 ORDER BY 1;
+\echo '== G. chat consent among users created last 30 days, by signup platform'
+SELECT coalesce(u."signupPlatform"::text,'?') p, count(*), count(u."chatConsentVersion") consent, count(*) FILTER (WHERE u."marketingOptIn") optin
+FROM users u WHERE u."createdAt" >= now() - interval '30 days'
+  AND (u."phoneE164" IS NULL OR (u."phoneE164" NOT LIKE '<test-numbers-pattern>' AND u."phoneE164" <> '<play-review-number>'))
+GROUP BY 1 ORDER BY 1;
+SELECT 'now', to_char(now() at time zone 'UTC','MM-DD HH24:MI');
