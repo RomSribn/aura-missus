@@ -151,3 +151,7 @@
    Account, в меню нет Chat.
 
 Гейт: lint и steiger, typecheck, prettier — чисто; 207 файлов, 3360 тестов, все зелёные; build собран.
+
+## Ревью манора, круг 3 — исправлено
+
+`assistant-offer.module.css`: отступ берётся из одного источника — `--offer-gap` в `.root`; пустая live-область гасит его через `calc(-1 * var(--offer-gap))`.
