@@ -107,6 +107,11 @@ translations.test и glossary.test прошли — веб может счита
 
 Гейт: lint 0, tsc 0, jest 338 наборов / 4263 теста.
 
+## Ревью манора, круг 3 — коммит `cb73a35`
+
+`unavailable` = `unavailableFrom(notBefore)` — одно правило для листа и сетки; `awayEvents` в `ChatProvider` над JSDoc
+`noteAdvisorAway`, не между ним и объявлением; одна строка по prettier. Гейт: lint 0, tsc 0, jest 338 / 4263.
+
 ## Открыто
 
 1. Ревью манора (`review-slave`, `/code-review`) → правки → коммит по «чисто».
