@@ -89,6 +89,24 @@ translations.test и glossary.test прошли — веб может счита
 
 Гейт после правок: lint 0, tsc 0, jest 338 наборов / 4256 тестов.
 
+## Ревью манора, круг 2 (по `17936b8`) — правки, коммит `3a4561d`
+
+1. **Лист брони решал по прошлому открытию.** `openFrom` смотрел на `quick.unavailable` прошлого рендера, а
+   `notBefore` вступает в следующем: после приглашения без слота «Book now» в шапке уходил в сетку, в обратном
+   порядке лист мигал. Теперь `useQuickBooking` отдаёт `unavailableFrom(earliest)` — та же формула для
+   запрошенного времени (`holdFromOf` вынесен в `booking/lib/slots.ts`), `openFrom` решает по нему. Тесты: оба
+   порядка в `use-quick-book.test` (на старом коде падают) и `unavailableFrom` в `use-quick-booking.test`.
+2. **Устаревшая страница истории перезаписывала сокет.** `model/away-events.ts`: `createAwayEvents()` с `note`,
+   `awayMark()`, `awayIsNewer(advisorId, mark)` — имена согласованы с 0301 (у веба модуль, у приложения фабрика в
+   ref провайдера, новая при смене пользователя). Синхронизация берёт метку до `fetchHistory` и не применяет
+   `advisorAway`, если после неё было событие по этому советнику. Тесты: страница в пути + `null` из сокета
+   (на старом коде падает), страница после события, событие по другому советнику.
+3. ro `assistant.offer.unsupported` — «Asistentul IA …».
+4. JSDoc `messagePushOf` — над функцией, лишний над `MessagePing` убран.
+5. `useAssistantOffer`: конец перерыва сбрасывает и `failed`; тест.
+
+Гейт: lint 0, tsc 0, jest 338 наборов / 4263 теста.
+
 ## Открыто
 
 1. Ревью манора (`review-slave`, `/code-review`) → правки → коммит по «чисто».
