@@ -57,6 +57,30 @@ Chrome владельца, после его входа.
 - Пополнения картой (статус, причина закрытия, время до закрытия), `Pay*` в Events Manager.
 - Оплаты на ~15 проб — до и после 19.12 ~17:00 по Киеву.
 
+## Пуш о кампании (19.12, сразу после включения)
+
+Слово владельца (дословно): «заполни форму сам, первый вариант, отправим сейчас, картинка для пуша с нашего бакета
+https://assets.aura-app.cc/notification_image/aura-winter-push-1024x512.png».
+
+Отправлен из Firebase Console → Messaging (как Black Friday и 11.11). Форму заполнил манор в Chrome владельца,
+«Publish» — по его слову.
+
+| Поле | Значение |
+|---|---|
+| Title | «Christmas gift: 60% off 🎄» |
+| Text | «Every reading is 60% off until Jan 1, no code needed. Tap for $5 on us too.» |
+| Картинка | `notification_image/aura-winter-push-1024x512.png` (PNG 1024×512, 322 КБ) |
+| Имя | «Christmas 2026 - 60% off + $5 code» |
+| Цель | приложение Aura (Android); на 19.12 токенов: 874 устройства у 817 человек |
+| Когда | сразу (Send now) |
+| Канал Android | `announcements` |
+| Данные | `action` = `promo` и `code` с кодом кампании: тап открывает главную со шторкой кода (`parse-push-data.ts`) |
+| Срок жизни | 2 дня |
+
+- По правилу проекта рекламные пуши ждут согласия `AURAT-0140` (`PROMO_ACTION` в `features/push/config/constants.ts`).
+  Владельцу это сказано. Решение его, как и для Black Friday и 11.11.
+- Возражений против рекламных пушей (`offer_push_objections`) на 19.12 — 0.
+
 ## Заметки
 
 - На вебе в квизе фиксированный текст «Then 50% off». Пока идёт кампания, цена лучше, чем там написано.
