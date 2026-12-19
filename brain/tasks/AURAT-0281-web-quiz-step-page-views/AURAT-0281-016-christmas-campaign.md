@@ -77,6 +77,18 @@ https://assets.aura-app.cc/notification_image/aura-winter-push-1024x512.png».
 | Данные | `action` = `promo` и `code` с кодом кампании: тап открывает главную со шторкой кода (`parse-push-data.ts`) |
 | Срок жизни | 2 дня |
 
+**Ещё два пуша в расписании** (слово владельца «Оба: 31.12 и 01.01 (Recommended)»). Время — по часовому поясу
+получателя, всё остальное как у первого:
+
+| Когда | Title | Text | Срок жизни |
+|---|---|---|---|
+| 31.12, 12:00 | «Last chance of 2026 ✨» | «Every reading is 60% off until tomorrow. Start the year with clarity — tap for $5 on us too.» | 1 день |
+| 01.01, 11:00 | «Last day: 60% off 🎄» | «60% off every reading ends today, no code needed. Tap for $5 on us too.» | 4 часа |
+
+Владелец просил «Last day» на 31.12. Манор поправил: последний день кампании — 01.01. Скидка кончается
+`2027-01-02T00:00Z`, то есть в 19:00 по Нью-Йорку и в 16:00 по Лос-Анджелесу. Поэтому пуш 01.01 уходит утром и
+живёт 4 часа: поздно доставленное «ends today» было бы неправдой.
+
 - По правилу проекта рекламные пуши ждут согласия `AURAT-0140` (`PROMO_ACTION` в `features/push/config/constants.ts`).
   Владельцу это сказано. Решение его, как и для Black Friday и 11.11.
 - Возражений против рекламных пушей (`offer_push_objections`) на 19.12 — 0.
