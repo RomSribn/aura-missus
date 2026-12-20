@@ -389,3 +389,33 @@ What's new (en-US, внутреннее): A free trial booked on the web now wai
 
 What's new (en-US, внутреннее): When no advisor is online, you can ask Aura's AI assistant; free trials that never
 started now show as not taken place.
+
+## OTA 2026-12-20 → 41 (v11)
+
+- Бандл `01a29490-26bd-7db9-b3d2-2bdc0db3eb87` (label v11), канал prod, выкатка 100% (`--rollout 100`), не срочный.
+  Опубликован около 17:46Z.
+- Источник: `develop` `41f1321` в маноре, `@aura/contracts` 0.55.0 в `node_modules`. Нового `npm ci` не было: lock не
+  менялся с `af3fe21`, проверка скрипта на свежесть `node_modules` прошла.
+  - Пробный прогон без `--yes` прошёл все проверки (отпечаток, флаги, чистое дерево, коммит на `origin/develop`).
+  - Дерево чистое до и после.
+  - `bundle list`: v11 включён, 100%, не срочный, отпечаток `62166d4c…` — тот же, что у сборки 41 и v10.
+- Владелец, AskUserQuestion 2026-12-20: «BFF, потом OTA 100% (Recommended)»; после проверки на эмуляторе — «Сначала
+  правка (Recommended)» (подсказка на шрифте 200 %), затем «Влить и OTA 100 % (Recommended)» (~17:45Z).
+- Сервер раньше бандла: aura-bff main `abbef39` (PR #30) на проде, миграция `20261220150000_store_leave_answers` —
+  16:45:24Z. Privacy Policy дополнена про приложение (третье обновление 20.12, опубликовано владельцем).
+- Внутри:
+  - `AURAT-0313` — вопрос «What stopped you?» после неоплаченной покупки через Google Play: шесть ответов в
+    случайном порядке (про пробу — только если она была) и «Other» до 300 знаков, спасибо, не чаще раза в 7 дней на
+    телефоне. Закрытие одного окна Play вопроса не вызывает. Подсказка про карту закреплена над «Send»: на шрифте
+    200 % с клавиатурой она уходила под край прокрутки (`820dc03`, шаг `AURAT-0313-009`);
+  - контракты v0.55.0 (`store-leave.ts`, `pay-leave.ts`), строки на 24 языках.
+- Живая проверка — манор на эмуляторе с подменённым стором и bff-dev: `AURAT-0313-008`; правка — на 100 / 130 /
+  200 % и на мальтийском, шесть набранных строк. Настоящее окно Google Play и iOS не проверены; Play — владелец на
+  телефоне.
+- Новое хранилище: файл `aura-pay-reason-asked.json` в DocumentDirectory — новый файл, не миграция; v10 его не читает.
+  Вне `src/` — пин контрактов (`package.json`, lock).
+- Откат на v10 безопасен: v10 вопроса не задаёт, данных не меняет.
+- Если с бандлом беда: `npx hot-updater bundle disable 01a29490-26bd-7db9-b3d2-2bdc0db3eb87 --yes`. Устройства
+  откатятся на v10.
+
+What's new (en-US, внутреннее): If a payment is left unpaid, the app may ask one optional question — what stopped you.
