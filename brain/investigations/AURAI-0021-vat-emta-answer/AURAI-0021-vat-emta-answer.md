@@ -36,7 +36,7 @@ EMTA про Британию не решает, но британское опр
 [разъяснение EMTA](https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax/registration-vat-payer/registration-person-liable-vat-limited-liability).
 
 - **Когда:** с дня, когда компания без номера НДС получила от иностранной компании услугу из списка § 10 (5): реклама, электронные
-  услуги, обработка данных, консультации, права на софт, финансовые услуги. Порога для услуг нет.
+  услуги, обработка данных, консультации, права на софт, финансовые услуги, телефонная связь (п. 7). Порога для услуг нет.
 - **Срок:** заявление в течение трёх рабочих дней; можно подать заранее. Регистрируют датой, когда возникла обязанность.
 - **Как:** в e-MTA [или по почте](https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax/registration-vat-payer/registration-and-deletion).
   Вход в e-MTA у владельца в ноябре не работал (`AURAI-0014` §2).
@@ -80,6 +80,14 @@ EMTA про Британию не решает, но британское опр
     законами. Потом статус подтверждают для приложения, со ссылкой на условия.
   - Новый номер Google [проверяет кодом](https://support.google.com/googleplay/android-developer/answer/10841920) по SMS или
     звонком; у организации он показан всем.
+  - **Эстонский номер, проверено 28.12, ещё не заказан.** Elisa и Telia оформляют договор и eSIM в личном кабинете; вход —
+    Smart-ID или ID-карта. Для компании: Elisa [Euroopa Äri 15GB](https://www.elisa.ee/et/ariklient/internet/mobiilne-internet/nutipaketid)
+    7,50 € в месяц + НДС, Telia [5 GB](https://www.telia.ee/en/ari/mobiil/mobiilne-ari/) 13 € + НДС. Берут ли они компанию, у
+    которой член правления живёт за границей, на сайтах не сказано; письмо с вопросами дано владельцу в чате.
+  - Предоплатная карта Telia (Super) [включается только в Эстонии](https://www.super.ee/en/esim). Если номер почти всегда за
+    границей, оператор вправе брать доплату, [не больше](https://europa.eu/youreurope/citizens/consumers/internet-telecoms/mobile-roaming-costs/index_en.htm)
+    0,019 € за минуту и 0,003 € за SMS.
+  - Номер на компанию брать у эстонского оператора: связь от иностранного — услуга из § 10 (5), как и реклама.
 - **1 марта** — в ЕЭЗ и Британии продавцом [станет разработчик](https://support.google.com/googleplay/android-developer/answer/7645364),
   а не Google. Кто тогда платит НДС, Google не пояснил; на странице о налогах пока по-прежнему Google. Перечитать обе страницы в
   феврале.
