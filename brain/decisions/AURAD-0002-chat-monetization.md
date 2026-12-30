@@ -12,6 +12,9 @@ Status: accepted (owner-ratified 2026-07-09) — **still in force**
 > durable thread, and a block already **running** stays non-refundable. What
 > changed: a session may start at a booked time rather than immediately, and may
 > be cancelled or rescheduled **before** it starts.
+>
+> **Amended by `AURAD-0029` (2026-12-30):** a running block the advisor never answered is closed by the
+> server and refunded in full. Every other started block stays non-refundable.
 
 ## Decision
 
