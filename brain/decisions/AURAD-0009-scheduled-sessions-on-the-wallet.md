@@ -8,6 +8,9 @@ Status: accepted (**owner-ratified 2026-08-14**)
 **Amended by `AURAD-0025` (2026-11-18):** slots are offered only inside chatters' working hours —
 O1 of `AURAT-0018` (24/7 grid) no longer holds; O2 stands.
 
+**Amended by `AURAD-0029` (2026-12-30):** a paid session the advisor never answered is refunded in full;
+an empty desk closes bookings for the next hour. Cancellation by the person is unchanged.
+
 ## Decision
 
 A paid session becomes a **scheduled, prepaid, private chat slot**, exactly as
