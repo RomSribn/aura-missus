@@ -393,6 +393,10 @@ Three things to know:
   - **Even a good release shows a gap.** On the 2026-09-17 release (`abe2039`)
     the BFF answered `502` for about 4 s while the migration ran and Nest
     booted.
+    On 2026-12-31 (`AURAT-0329`) it was 32-42 s, at the release and at two
+    plain restarts, and every second request failed: Traefik sends requests to
+    the new container before it listens. A healthcheck should close the gap;
+    not tried yet.
   - An additive migration survives the overlap; a destructive one does not. Use
     expand/contract when the first destructive migration appears.
 
