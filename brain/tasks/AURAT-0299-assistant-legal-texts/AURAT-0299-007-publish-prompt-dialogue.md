@@ -23,8 +23,9 @@
 
 ## Число в Terms 03
 
-Это число отправленных сообщений с телефонами помощи, а не людей: 2 с 18 по 31 декабря 2026 (`assistant_drafts`, вид
-`NIGHT`, `WITHHELD` / `crisis`). Манор пересчитает его 1 января: если за ночь станет больше, пришлёт правку одной фразы.
+Это число отправленных сообщений с телефонами помощи, а не людей: 4 с 18 по 31 декабря 2026, 15:30 по Мадриду
+(`assistant_drafts`, вид `NIGHT`, `WITHHELD` / `crisis`), двум людям, обе тревоги ложные. Утром 31-го было 2, владелец
+получил файл второй раз, уже с числом 4. Манор пересчитает его 1 января: если за ночь станет больше, пришлёт правку одной фразы.
 Дальше — раз в год, за прошлый год. Основание — закон штата Вашингтон HB 2225, действует с 1 января 2027 (чтение манора,
 не совет юриста).
 
@@ -82,7 +83,7 @@ Replace
 
 with
 
-> If you tell Aura's AI assistant that you may harm yourself, or that you are in danger, it leaves everything else aside: no talk of readings or sessions. It gives you crisis lines — 988 in the United States, Samaritans on 116 123 in the United Kingdom and Ireland, 112 in an emergency in the European Union — asks whether you are safe right now, and tells our team at once. Between its launch on 18 December 2026 and 31 December 2026, it gave these crisis lines 2 times.
+> If you tell Aura's AI assistant that you may harm yourself, or that you are in danger, it leaves everything else aside: no talk of readings or sessions. It gives you crisis lines — 988 in the United States, Samaritans on 116 123 in the United Kingdom and Ireland, 112 in an emergency in the European Union — asks whether you are safe right now, and tells our team at once. Between its launch on 18 December 2026 and 31 December 2026, it gave these crisis lines 4 times.
 
 ## 2. Section 05 · Advisors
 
