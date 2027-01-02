@@ -1,0 +1,121 @@
+Update two pages of the Aura website: the Privacy Policy (aura-app.cc/privacy/) and the Terms of Service (aura-app.cc/terms/). Change only what is listed below and keep everything else word for word — headings, numbering, styling and links. Text after ">" is the exact English to use. Set "Last updated" on both pages to the day you publish.
+
+Before publishing, check that every sentence this prompt tells you to replace is on the page exactly. If one is not, stop and tell me which one, instead of rewriting around it.
+
+# PART 1 — PRIVACY POLICY (aura-app.cc/privacy/)
+
+## 1. Section 03 · Why we use it, and on what legal basis
+
+(a) In the table, replace
+
+> Answers from Aura's AI assistant while our advisors are away, if you choose to use it
+
+with
+
+> Answers from Aura's AI assistant while you wait for an advisor, if you choose to use it
+
+(b) In the table, replace
+
+> Service notifications about new messages and your sessions, and occasional service notices from our team about your account or sessions
+
+with
+
+> Service notifications about new messages, your sessions and an advisor who is busy, and occasional service notices from our team about your account or sessions
+
+## 2. Section 04 · Readings are not health data
+
+In the paragraph that begins "When no advisor is online, you can choose to talk to Aura's AI assistant for now."
+
+(a) replace
+
+> When no advisor is online, you can choose to talk to Aura's AI assistant for now.
+
+with
+
+> When no advisor is online, or when an advisor is online but has not answered you yet, you can choose to talk to Aura's AI assistant for now.
+
+(b) replace
+
+> and can offer you a session with an advisor when they are back.
+
+with
+
+> and can offer you a session with an advisor.
+
+(c) replace
+
+> It starts only after you tap "Ask Aura's AI assistant", and you can turn it off at any time in your profile.
+
+with
+
+> It starts only after you tap "Ask Aura's AI assistant", it stops when an advisor answers you, and you can turn it off at any time in your profile. If you agreed to it when it worked only while no advisor was online, it keeps to that until you agree to the newer text.
+
+(d) replace
+
+> When an advisor is back, they see what you and the assistant wrote
+
+with
+
+> When an advisor takes over, they see what you and the assistant wrote
+
+## 3. Section 05 · Who sees your data
+
+In the provider item that begins "Anthropic (USA)", replace
+
+> such as whether our team is online and when it is back, our prices
+
+with
+
+> such as whether our team is online, when it is back or how long you have been waiting, our prices
+
+## 4. Section 07 · How long we keep it
+
+In the item "Aura's AI assistant", replace
+
+> A record of each time it answered for our team — how many replies it wrote, whether it offered a session and whether it alerted our team, without any text —
+
+with
+
+> A record of each time it was offered to you or answered for our team — how long you had been waiting, whether we sent you a notification, how many replies it wrote, whether it offered a session and whether it alerted our team, without any text —
+
+## 5. Section 10 · Notifications and marketing
+
+Replace
+
+> and occasionally bring a service notice from our team about your account or sessions.
+
+with
+
+> and occasionally bring a service notice from our team about your account or sessions. If you have left the chat and your advisor has not answered yet, a notification may also tell you, at most once a day, that they are busy and that Aura's AI assistant can talk with you while you wait.
+
+# PART 2 — TERMS OF SERVICE (aura-app.cc/terms/)
+
+## 1. Section 03 · Entertainment, not advice
+
+Replace
+
+> Between its launch on 18 December 2026 and 31 December 2026, it gave these crisis lines 4 times.
+
+with
+
+> Between its launch on 18 December 2026 and 31 December 2026, it gave these crisis lines 10 times.
+
+## 2. Section 05 · Advisors
+
+Replace
+
+> When no advisor is online, you can choose to talk to Aura's AI assistant.
+
+with
+
+> When no advisor is online, or when an advisor is online but has not answered you yet, you can choose to talk to Aura's AI assistant.
+
+## 3. Section 06 · Free start, paid depth
+
+Replace
+
+> If you don't join a session you booked, it is held for you for its full length and is not refunded.
+
+with
+
+> If you don't join a session you booked, it is held for you for its full length and is not refunded. If the advisor does not write to you in the first 5 minutes of a session you paid for, the session is cancelled and its full cost returns to your balance by itself.
