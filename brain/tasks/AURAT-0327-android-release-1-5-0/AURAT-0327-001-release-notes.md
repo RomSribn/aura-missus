@@ -239,4 +239,7 @@ What's new (en-US, внутреннее): When Aura's AI assistant is writing an
 - Хранилище телефона не меняется, откат на v13 безопасен.
 - Если с бандлом беда: `npx hot-updater bundle disable 01a2d5e6-c3cf-715a-bb56-fd064b118547 --yes`.
 
+- Телефоны его берут: с 10:16Z до 13:15Z манифест запросили 13 разных адресов, 10 из них скачали малую разницу, 3 — файлы по одному.
+  Источник — журнал хранилища Garage, строки без ключа. Функция на сервере включена с 12:38Z.
+
 What's new (en-US, внутреннее): While an advisor is busy, the chat can offer Aura's AI assistant.
