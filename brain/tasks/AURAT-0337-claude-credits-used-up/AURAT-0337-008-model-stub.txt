@@ -1,0 +1,69 @@
+AURAT-0337-008: заглушка модели для тестового сервера (bff-dev). Бесплатная живая проверка сбоев Claude.
+
+Порядок:
+1. Coolify, приложение bff-dev: ANTHROPIC_BASE_URL = http://127.0.0.1:9099, перезапуск.
+2. Записать первый файл в контейнер как /tmp/stub-0337.js и запустить его там же (второй файл делает это командой up).
+3. Режимы: credit (кредиты кончились), limit (свой лимит), cap (потолок тарифа), ok (отвечает). GET /__stub?to=<режим>.
+4. После проверки: ANTHROPIC_BASE_URL = https://api.anthropic.com, перезапуск. Удалить переменную токен API не может.
+
+Только тестовый сервер. Заглушка слушает loopback контейнера, текстов и заголовков не хранит.
+
+===== stub-0337.js =====
+// TEST server only (bff-dev), 127.0.0.1 only: stands in for the model, costs nothing. Keeps no text and no header — kinds and times alone.
+const http = require('http');
+let mode = 'credit';
+const seen = [];
+const ERRORS = {
+  credit: [400, 'invalid_request_error', 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.'],
+  limit: [400, 'invalid_request_error', 'You have reached your specified API usage limits. You will regain access on 2027-02-01 at 00:00 UTC.'],
+  cap: [429, 'rate_limit_error', 'You have reached your API usage limits', { error_code: 'enforced_spend_limit_reached' }],
+};
+const kindOf = (p) => { const f = p.output_config?.format?.schema?.properties ?? {}; return f.handoff ? 'reply' : f.messages ? 'draft' : f.items ? 'translation' : 'other'; };
+const answer = (kind, p) => {
+  if (kind === 'reply') return { flags: [], reply: 'message', message: 'Stub: the assistant is back and heard you.', topic: 'other', mood: 'calm', offerBooking: false, declinedBooking: false, summary: 'Stub summary.', handoff: 'Stub handoff.' };
+  if (kind === 'draft') return { reply: 'draft', messages: ['Stub draft.'], language: 'en', nameUsed: null, topic: 'other', mood: 'calm', offerSession: false, flags: [], summary: 'Stub summary.' };
+  const raw = JSON.stringify(p.messages); const ids = [...new Set([...raw.matchAll(/\\"id\\":\s*\\"([^"\\]+)\\"/g)].map((m) => m[1]))];
+  return { sourceLanguage: 'en', items: ids.map((id) => ({ id, text: 'Stub-Übersetzung.' })) };
+};
+http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://stub');
+  if (url.pathname === '/__stub') {
+    const to = url.searchParams.get('to'); if (to) mode = to;
+    return res.end(JSON.stringify({ mode, seen }));
+  }
+  let raw = '';
+  req.on('data', (c) => { raw += c; });
+  req.on('end', () => {
+    let p = {}; try { p = JSON.parse(raw); } catch { /* not json */ }
+    const kind = kindOf(p);
+    seen.push({ at: Date.now(), kind, mode });
+    const e = ERRORS[mode];
+    const [status, body] = e
+      ? [e[0], { type: 'error', error: { type: e[1], message: e[2], ...(e[3] ? { details: e[3] } : {}) }, request_id: 'req_stub' }]
+      : [200, { id: 'msg_stub', type: 'message', role: 'assistant', model: p.model, content: [{ type: 'text', text: JSON.stringify(answer(kind, p)) }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } }];
+    setTimeout(() => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); }, 900);
+  });
+}).listen(9099, '127.0.0.1');
+
+===== stub-ctl.js (внутри контейнера; ARGS подставляет запускающий скрипт) =====
+// runs inside bff-dev. ARGS.do: 'up' | 'stub' (ARGS.to) | 'redis' | 'pause' (ARGS.reason, ARGS.seconds) | 'unpause'. Exact key names only.
+const { spawn } = require('child_process'); const fs = require('fs'); const Redis = require('/app/node_modules/ioredis');
+const KEYS = ['assistant:drafts:breaker', 'assistant:drafts:breaker:tripped', 'translation:chat:breaker', 'translation:chat:breaker:tripped'];
+const hms = (ms) => new Date(ms).toISOString().slice(11, 19);
+const stub = async (q = '') => { const j = await (await fetch('http://127.0.0.1:9099/__stub' + q, { signal: AbortSignal.timeout(4000) })).json(); return `stub ${j.mode}, requests ${j.seen.length}: ${j.seen.slice(-8).map((s) => `${hms(s.at)} ${s.kind} (${s.mode})`).join(', ') || 'none'}`; };
+(async () => {
+  if (ARGS.do === 'up') {
+    fs.writeFileSync('/tmp/stub-0337.js', ARGS.code);
+    spawn('node', ['/tmp/stub-0337.js'], { detached: true, stdio: 'ignore' }).unref();
+    await new Promise((r) => setTimeout(r, 1200));
+    console.log('service points to', process.env.ANTHROPIC_BASE_URL ?? 'the real model');
+  }
+  if (ARGS.do === 'up' || ARGS.do === 'stub') return console.log(await stub(ARGS.to ? `?to=${ARGS.to}` : ''));
+  const redis = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 1 });
+  try {
+    if (ARGS.do === 'pause') await redis.set(KEYS[0], ARGS.reason ?? 'credit', 'PX', Number(ARGS.seconds) * 1000);
+    if (ARGS.do === 'unpause') console.log('pause ended by hand:', await redis.del(KEYS[0]), await redis.del(KEYS[2]));
+    for (const k of KEYS) { const v = await redis.get(k); if (v !== null) console.log(k, '=', v, '| seconds left', await redis.ttl(k)); }
+    if (!(await redis.exists(...KEYS))) console.log('no pause and no trip mark');
+  } finally { redis.disconnect(); }
+})().catch((e) => { console.log('error', e.name, e.cause?.code ?? ''); process.exit(1); });
